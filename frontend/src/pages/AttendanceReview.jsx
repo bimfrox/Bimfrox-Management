@@ -186,7 +186,7 @@ export default function AttendanceReview() {
                     {/* Header */}
                     <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-8 gap-4">
                         <div>
-                            <h1 className="text-4xl font-black text-white tracking-tight mb-2 uppercase">Attendance Review</h1>
+                            <h1 className="text-4xl font-black text-white tracking-tight mb-2 uppercase neon-glow-purple">Attendance Review</h1>
                             <p className="text-slate-400 text-base">Monitor team presence and leave requests in real-time.</p>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">

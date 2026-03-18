@@ -192,7 +192,7 @@ export default function Attendance() {
                     {/* Header */}
                     <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-8 gap-4">
                         <div>
-                            <h1 className="text-4xl font-black text-white tracking-tight mb-2 uppercase">Attendance</h1>
+                            <h1 className="text-4xl font-black text-white tracking-tight mb-2 uppercase neon-glow-purple">Attendance</h1>
                             <div className="flex items-center gap-2 text-slate-400 text-sm">
                             <div className="flex items-center gap-2 text-slate-400 text-sm">
                                 <Calendar className="w-[18px] h-[18px]" />

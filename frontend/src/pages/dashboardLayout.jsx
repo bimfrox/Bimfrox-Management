@@ -3,6 +3,7 @@ import Sidebar from "../components/sidebar.jsx"
 import { Outlet, Navigate, useLocation } from "react-router-dom";
 import Loading from "../components/loading.jsx";
 import { Menu } from "lucide-react";
+import Logo from '../../assets/logo/bimfrox_logo.png';
 
 function DashboardLayout({ employees, globalLoading }) {
     const token = localStorage.getItem("token");
@@ -42,7 +43,10 @@ function DashboardLayout({ employees, globalLoading }) {
                     >
                         <Menu className="w-6 h-6" />
                     </button>
-                    <h1 className="text-xl font-black tracking-tighter text-white neon-glow-purple">OFFIFY</h1>
+                    <div className="flex items-center gap-2">
+                        <img src={Logo} alt="BIMFROX Logo" className="h-6 w-auto object-contain" />
+                        <h1 className="text-xl font-black tracking-tighter text-white neon-glow-purple">BIMFROX</h1>
+                    </div>
                 </div>
             </header>
 

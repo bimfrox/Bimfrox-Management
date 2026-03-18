@@ -68,7 +68,7 @@ export default function Applications() {
             <div className="relative z-10 p-4 sm:p-8 lg:p-12">
                 <div className="max-w-5xl mx-auto">
                 <header className="mb-10">
-                    <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase mb-2">Application Reviews</h2>
+                    <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase mb-2 neon-glow-purple">Application Reviews</h2>
                     <p className="text-slate-400 text-lg">Manage and review pending employee applications.</p>
                 </header>
 

@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom"
 import { LayoutDashboard, Users, Building2, Info, MessageSquare, LogOut, X, ClipboardList, ClipboardCheck, UserCircle, Clock } from "lucide-react"
 import { getInitials } from '../utils/helpers';
 import LogoutConfirmModal from './logoutConfirmModal';
+import Logo from '../../assets/logo/bimfrox_logo.png';
 
 function Sidebar({ employees = [], isOpen, onClose }) {
     const navigate = useNavigate();
@@ -102,9 +103,12 @@ function Sidebar({ employees = [], isOpen, onClose }) {
                 lg:translate-x-0
             `}>
                 <div className="p-8 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tighter text-white neon-glow-purple">OFFIFY</h1>
-                        <p className="text-xs font-semibold text-slate-400 mt-1 uppercase tracking-widest">Management</p>
+                    <div className="flex items-center gap-3">
+                        <img src={Logo} alt="BIMFROX Logo" className="h-10 w-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]" />
+                        <div>
+                            <h1 className="text-3xl font-black tracking-tighter text-white neon-glow-purple">BIMFROX</h1>
+                            <p className="text-xs font-semibold text-slate-400 mt-1 uppercase tracking-widest">Management</p>
+                        </div>
                     </div>
                     {/* Close button on mobile */}
                     <button

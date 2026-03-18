@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { API } from '../data/api';
 import { Layers, MoreHorizontal, Loader2, Mail } from 'lucide-react';
+import Logo from '../../assets/logo/bimfrox_logo.png';
 
 export default function WaitingPage() {
     const location = useLocation();
@@ -44,10 +45,8 @@ export default function WaitingPage() {
             {/* Header */}
             <header className="relative z-10 flex justify-between items-center p-8">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
-                        <Layers className="w-6 h-6" />
-                    </div>
-                    <span className="text-2xl font-black tracking-tighter text-white neon-glow-purple">OFFIFY</span>
+                    <img src={Logo} alt="BIMFROX Logo" className="h-10 w-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]" />
+                    <span className="text-2xl font-black tracking-tighter text-white neon-glow-purple">BIMFROX</span>
                 </div>
             </header>
 
@@ -67,7 +66,7 @@ export default function WaitingPage() {
                         Account Under Review
                     </h1>
                     <p className="text-slate-400 text-lg leading-relaxed mb-12 max-w-xl">
-                        Welcome to <strong className="text-white">OFFIFY</strong>! Your profile is currently being reviewed by our Admin or HR team. You'll receive an email notification once your access is approved.
+                        Welcome to <strong className="text-white">BIMFROX</strong>! Your profile is currently being reviewed by our Admin or HR team. You'll receive an email notification once your access is approved.
                     </p>
 
                     {/* Progress Section */}
@@ -105,7 +104,7 @@ export default function WaitingPage() {
             {/* Footer */}
             <footer className="relative z-10 p-8 text-center">
                 <p className="text-xs font-bold text-slate-600 tracking-widest uppercase">
-                    © 2024 OFFIFY ENTERPRISE. ALL SYSTEMS SECURE.
+                    © 2024 BIMFROX ENTERPRISE. ALL SYSTEMS SECURE.
                 </p>
             </footer>
         </div>
