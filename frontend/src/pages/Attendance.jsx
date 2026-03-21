@@ -167,7 +167,22 @@ export default function Attendance() {
 
     const weeklyHours = stats?.weekly?.totalHours?.toFixed(1) || "0.0";
     const weeklyOvertime = stats?.weekly?.totalOvertime?.toFixed(1) || "0.0";
-    const totalLeaveRemaining = stats?.leaves?.totalRemaining ?? "--";
+
+    // Compute dynamic weekly target from user config
+    const computeTargetHours = () => {
+        if (!stats?.config) return 40;
+        const { shiftStart, shiftEnd, workingDaysPerWeek } = stats.config;
+        const [startH, startM] = (shiftStart || "09:00").split(":").map(Number);
+        const [endH, endM] = (shiftEnd || "17:00").split(":").map(Number);
+        let dailyHours = (endH + endM / 60) - (startH + startM / 60);
+        if (dailyHours <= 0) dailyHours = 8;
+        return Math.round(dailyHours * (workingDaysPerWeek || 5) * 10) / 10;
+    };
+    const targetWeeklyHours = computeTargetHours();
+
+    // Leave breakdown
+    const sickLeaveInfo = stats?.leaves?.balance?.Sick;
+    const casualLeaveInfo = stats?.leaves?.balance?.Casual;
 
     const statusBadge = (status) => {
         const cfg = {
@@ -268,10 +283,10 @@ export default function Attendance() {
                                     <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
                                         <Clock className="w-5 h-5" />
                                     </div>
-                                    <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Target 40h</span>
+                                    <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Target {targetWeeklyHours}h</span>
                                 </div>
                                 <p className="text-[11px] font-bold text-slate-400 tracking-widest uppercase mb-1">Weekly Hours</p>
-                                <p className="text-2xl font-bold text-white">{weeklyHours} <span className="text-slate-500 text-xl">/ 40</span></p>
+                                <p className="text-2xl font-bold text-white">{weeklyHours} <span className="text-slate-500 text-xl">/ {targetWeeklyHours}</span></p>
                             </div>
 
                             {/* Overtime */}
@@ -297,7 +312,10 @@ export default function Attendance() {
                                     <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-bold tracking-widest uppercase">Accrued</span>
                                 </div>
                                 <p className="text-[11px] font-bold text-slate-400 tracking-widest uppercase mb-1">Remaining Leave</p>
-                                <p className="text-2xl font-bold text-white">{totalLeaveRemaining} Days</p>
+                                <div className="flex flex-col gap-1">
+                                    <p className="text-lg font-bold text-white">Sick: <span className="text-blue-400">{sickLeaveInfo?.remaining ?? "--"}</span><span className="text-slate-500 text-sm">/{sickLeaveInfo?.total ?? "--"}</span></p>
+                                    <p className="text-lg font-bold text-white">Casual: <span className="text-blue-400">{casualLeaveInfo?.remaining ?? "--"}</span><span className="text-slate-500 text-sm">/{casualLeaveInfo?.total ?? "--"}</span></p>
+                                </div>
                             </div>
                         </div>
                     </div>

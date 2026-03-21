@@ -170,6 +170,8 @@ export const getMyStats = async (req, res) => {
   try {
     const userId = req.user.id;
 
+    const config = await getUserConfig(userId);
+
     const [weeklyData, leaveData] = await Promise.all([
       calculateWeeklyHours(userId),
       getLeaveBalance(userId),
@@ -185,6 +187,11 @@ export const getMyStats = async (req, res) => {
         weekly: weeklyData,
         monthly: monthlyData,
         leaves: leaveData,
+        config: {
+          shiftStart: config.shiftStart,
+          shiftEnd: config.shiftEnd,
+          workingDaysPerWeek: config.workingDaysPerWeek,
+        },
       },
     });
   } catch (error) {

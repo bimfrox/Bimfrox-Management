@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Building2, Briefcase, Calendar, Shield, Edit3, Save, X, UserCircle, MapPin, Sparkles, Camera, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, Building2, Briefcase, Calendar, Shield, Edit3, Save, X, UserCircle, MapPin, Sparkles, Camera, Loader2, Umbrella } from 'lucide-react';
 import { API } from '../data/api';
 import { getInitials } from '../utils/helpers';
 
@@ -25,6 +25,9 @@ export default function EmployeeProfile({ employees = [], onEdit }) {
     // Photo Upload State
     const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
     const fileInputRef = React.useRef(null);
+
+    // Leave Balance State
+    const [leaveBalance, setLeaveBalance] = useState(null);
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
@@ -74,6 +77,60 @@ export default function EmployeeProfile({ employees = [], onEdit }) {
             }
         }
     }, [id, employees]);
+
+    // Fetch leave balance
+    useEffect(() => {
+        const fetchLeaveBalance = async () => {
+            try {
+                if (isOwnProfile || (!id && !isPastMember)) {
+                    // Own profile: use /attendance/my-stats
+                    const res = await API.get("/attendance/my-stats");
+                    if (res.data.success) {
+                        setLeaveBalance(res.data.data.leaves?.balance);
+                    }
+                } else if (id && !isPastMember) {
+                    // Viewing another employee: use employee history to get stats
+                    const res = await API.get(`/attendance/my-stats`);
+                    // For other employees, we compute from the profile data + global leave data
+                    // Since getMyStats is user-scoped, we'll compute from the profile's assigned leaves
+                    // and the leaves collection
+                    try {
+                        const leavesRes = await API.get("/leaves/all");
+                        if (leavesRes.data.success) {
+                            const empLeaves = leavesRes.data.data.filter(
+                                l => (l.userId === id || l.user?._id === id) && l.status === "Approved"
+                            );
+                            const year = new Date().getFullYear();
+                            const yearStart = `${year}-01-01`;
+                            const yearEnd = `${year}-12-31`;
+                            const yearLeaves = empLeaves.filter(
+                                l => l.startDate >= yearStart && l.startDate <= yearEnd
+                            );
+                            const usedSick = yearLeaves.filter(l => l.leaveType === "Sick").reduce((sum, l) => {
+                                return sum + Math.floor((new Date(l.endDate) - new Date(l.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+                            }, 0);
+                            const usedCasual = yearLeaves.filter(l => l.leaveType === "Casual").reduce((sum, l) => {
+                                return sum + Math.floor((new Date(l.endDate) - new Date(l.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+                            }, 0);
+                            const totalSick = profileData?.sickLeaves !== undefined ? profileData.sickLeaves : 12;
+                            const totalCasual = profileData?.casualLeaves !== undefined ? profileData.casualLeaves : 12;
+                            setLeaveBalance({
+                                Sick: { total: totalSick, used: usedSick, remaining: Math.max(0, totalSick - usedSick) },
+                                Casual: { total: totalCasual, used: usedCasual, remaining: Math.max(0, totalCasual - usedCasual) },
+                            });
+                        }
+                    } catch (e) {
+                        console.error("Failed to compute leave balance for employee:", e);
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch leave balance:", error);
+            }
+        };
+        if (profileData && !isPastMember) {
+            fetchLeaveBalance();
+        }
+    }, [profileData, isOwnProfile, id, isPastMember]);
 
     const handleEditStart = () => {
         setEditForm({
@@ -695,7 +752,13 @@ export default function EmployeeProfile({ employees = [], onEdit }) {
                                             onChange={(e) => setEditForm({ ...editForm, casualLeaves: parseInt(e.target.value) || 0 })}
                                         />
                                     ) : (
-                                        <p className="text-white font-medium text-lg">{profileData.casualLeaves !== undefined ? profileData.casualLeaves : 12}</p>
+                                        <div className="flex items-center gap-2">
+                                            <Umbrella className="w-4 h-4 text-blue-400" />
+                                            <p className="text-white font-medium text-lg">
+                                                <span className="text-blue-400">{leaveBalance?.Casual?.remaining ?? "--"}</span>
+                                                <span className="text-slate-500 text-sm">/{leaveBalance?.Casual?.total ?? (profileData.casualLeaves !== undefined ? profileData.casualLeaves : 12)}</span>
+                                            </p>
+                                        </div>
                                     )}
                                 </div>
                                 <div>
@@ -709,7 +772,13 @@ export default function EmployeeProfile({ employees = [], onEdit }) {
                                             onChange={(e) => setEditForm({ ...editForm, sickLeaves: parseInt(e.target.value) || 0 })}
                                         />
                                     ) : (
-                                        <p className="text-white font-medium text-lg">{profileData.sickLeaves !== undefined ? profileData.sickLeaves : 12}</p>
+                                        <div className="flex items-center gap-2">
+                                            <Umbrella className="w-4 h-4 text-rose-400" />
+                                            <p className="text-white font-medium text-lg">
+                                                <span className="text-rose-400">{leaveBalance?.Sick?.remaining ?? "--"}</span>
+                                                <span className="text-slate-500 text-sm">/{leaveBalance?.Sick?.total ?? (profileData.sickLeaves !== undefined ? profileData.sickLeaves : 12)}</span>
+                                            </p>
+                                        </div>
                                     )}
                                 </div>
                             </div>
