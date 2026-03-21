@@ -10,12 +10,7 @@ import {
   getLeaveBalance,
   getAllActiveEmployeeIds,
 } from "../utils/attendanceHelpers.js";
-
-// Helper to format date as YYYY-MM-DD
-const getTodayDateString = () => {
-  const today = new Date();
-  return today.toISOString().split("T")[0];
-};
+import { getNowIST, getTodayDateStringIST, getShiftTimeIST } from "../utils/timezoneHelper.js";
 
 // Helper to find user across all collections
 const findUserById = async (id) => {
@@ -33,7 +28,7 @@ const findUserById = async (id) => {
 export const clockIn = async (req, res) => {
   try {
     const userId = req.user.id;
-    const todayStr = getTodayDateString();
+    const todayStr = getTodayDateStringIST();
 
     const existingRecord = await Attendance.findOne({ userId, date: todayStr });
     if (existingRecord) {
@@ -41,15 +36,14 @@ export const clockIn = async (req, res) => {
     }
 
     const config = await getUserConfig(userId);
-    const now = new Date();
+    const now = getNowIST();
+    const nowJSDate = now.toDate();
 
     // Parse shiftStart
-    const [startH, startM] = config.shiftStart.split(":").map(Number);
-    const shiftStartTime = new Date();
-    shiftStartTime.setHours(startH, startM, 0, 0);
+    const shiftStartTime = getShiftTimeIST(config.shiftStart);
 
     // Rule: Cannot clock in BEFORE shift start
-    if (now < shiftStartTime) {
+    if (now.isBefore(shiftStartTime)) {
       return res.status(400).json({ 
         success: false, 
         message: `You cannot clock in before your shift starts (${config.shiftStart})` 
@@ -57,28 +51,26 @@ export const clockIn = async (req, res) => {
     }
 
     // Late threshold is 15 mins after shift start
-    const lateThreshold = new Date(shiftStartTime.getTime() + 15 * 60 * 1000);
+    const lateThreshold = shiftStartTime.clone().add(15, 'minutes');
     
     // Shift length in hours
-    const [endH, endM] = config.shiftEnd.split(":").map(Number);
-    const shiftEndTimeForLength = new Date();
-    shiftEndTimeForLength.setHours(endH, endM, 0, 0);
-    const shiftLengthHours = (endH + endM/60) - (startH + startM/60);
+    const shiftEndTimeForLength = getShiftTimeIST(config.shiftEnd);
+    const shiftLengthHours = shiftEndTimeForLength.diff(shiftStartTime, 'hours', true);
 
     // If more than half the shift has passed, mark as Half Day
-    const halfDayThreshold = new Date(shiftStartTime.getTime() + (shiftLengthHours / 2) * 60 * 60 * 1000);
+    const halfDayThreshold = shiftStartTime.clone().add(shiftLengthHours / 2, 'hours');
     
     let status = "Present";
-    if (now > halfDayThreshold) {
+    if (now.isAfter(halfDayThreshold)) {
       status = "Half Day";
-    } else if (now > lateThreshold) {
+    } else if (now.isAfter(lateThreshold)) {
       status = "Late";
     }
 
     const newAttendance = new Attendance({
       userId,
       date: todayStr,
-      clockIn: now,
+      clockIn: nowJSDate,
       status,
     });
 
@@ -97,7 +89,7 @@ export const clockIn = async (req, res) => {
 export const clockOut = async (req, res) => {
   try {
     const userId = req.user.id;
-    const todayStr = getTodayDateString();
+    const todayStr = getTodayDateStringIST();
 
     const record = await Attendance.findOne({ userId, date: todayStr });
     if (!record) {
@@ -108,22 +100,20 @@ export const clockOut = async (req, res) => {
     }
 
     const config = await getUserConfig(userId);
-    const now = new Date();
+    const now = getNowIST();
+    const nowJSDate = now.toDate();
 
     // Parse shift times
-    const [startH, startM] = config.shiftStart.split(":").map(Number);
-    const [endH, endM] = config.shiftEnd.split(":").map(Number);
+    const shiftStartTime = getShiftTimeIST(config.shiftStart);
+    const shiftEndTime = getShiftTimeIST(config.shiftEnd);
     
-    const shiftEndTime = new Date();
-    shiftEndTime.setHours(endH, endM, 0, 0);
-
     // Shift length in hours
-    const shiftLengthHours = (endH + endM/60) - (startH + startM/60);
+    const shiftLengthHours = shiftEndTime.diff(shiftStartTime, 'hours', true);
 
     // Rule: Cannot clock out BEFORE shift end
-    if (now < shiftEndTime) {
+    if (now.isBefore(shiftEndTime)) {
        // Check if less than half the shift is completed
-       const workedHours = calculateHours(record.clockIn, now);
+       const workedHours = calculateHours(record.clockIn, nowJSDate);
        if (workedHours < (shiftLengthHours / 2)) {
          record.status = "Half Day";
          // We allow clocking out early but it marks them as Half Day
@@ -135,10 +125,10 @@ export const clockOut = async (req, res) => {
        }
     }
 
-    record.clockOut = now;
+    record.clockOut = nowJSDate;
 
     // Calculate overtime dynamically
-    record.overtimeHours = Math.round((await calculateOvertimeHoursUser(userId, record.clockIn, now)) * 100) / 100;
+    record.overtimeHours = Math.round((await calculateOvertimeHoursUser(userId, record.clockIn, nowJSDate)) * 100) / 100;
 
     await record.save();
     res.status(200).json({ success: true, message: "Clocked out successfully", data: record });
@@ -186,8 +176,8 @@ export const getMyStats = async (req, res) => {
     ]);
 
     // Monthly stats for current month
-    const now = new Date();
-    const monthlyData = await calculateMonthlyStats(userId, now.getFullYear(), now.getMonth());
+    const now = getNowIST();
+    const monthlyData = await calculateMonthlyStats(userId, now.year(), now.month());
 
     res.status(200).json({
       success: true,
@@ -216,7 +206,7 @@ export const getAllLogs = async (req, res) => {
     } else if (date) {
       filter.date = date;
     } else {
-      filter.date = getTodayDateString();
+      filter.date = getTodayDateStringIST();
     }
 
     const logs = await Attendance.find(filter).sort({ clockIn: -1 });
@@ -250,7 +240,7 @@ export const getAllLogs = async (req, res) => {
 export const getTeamStats = async (req, res) => {
   try {
     const { date } = req.query;
-    const targetDate = date || getTodayDateString();
+    const targetDate = date || getTodayDateStringIST();
 
     // Get all active employee IDs
     const allIds = await getAllActiveEmployeeIds();
@@ -337,7 +327,7 @@ export const exportAttendanceCSV = async (req, res) => {
     } else if (date) {
       filter.date = date;
     } else {
-      filter.date = getTodayDateString();
+      filter.date = getTodayDateStringIST();
     }
 
     const logs = await Attendance.find(filter).sort({ date: -1 });

@@ -1,6 +1,7 @@
 import Attendance from "../models/Attendance.js";
 import Leave from "../models/Leave.js";
 import { Admin, HR, Employee } from "../models/Employee.js";
+import { getNowIST, getWeekStartIST, getTodayDateStringIST } from "./timezoneHelper.js";
 
 // Helper to find user across all collections to read their specific config
 export const getUserConfig = async (userId) => {
@@ -47,24 +48,11 @@ export async function calculateOvertimeHoursUser(userId, clockIn, clockOut) {
 }
 
 /**
- * Get the Monday of the current week (start of week)
- */
-function getWeekStart(date = new Date()) {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday
-  d.setDate(diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-/**
  * Calculate real weekly hours for a user
  */
 export async function calculateWeeklyHours(userId) {
-  const weekStart = getWeekStart();
-  const weekStartStr = weekStart.toISOString().split("T")[0];
-  const today = new Date().toISOString().split("T")[0];
+  const weekStartStr = getWeekStartIST().format("YYYY-MM-DD");
+  const today = getTodayDateStringIST();
 
   const logs = await Attendance.find({
     userId,
@@ -93,7 +81,7 @@ export async function calculateWeeklyHours(userId) {
 export async function calculateMonthlyStats(userId, year, month) {
   // month is 0-indexed (0 = January)
   const startDate = `${year}-${String(month + 1).padStart(2, "0")}-01`;
-  const lastDay = new Date(year, month + 1, 0).getDate();
+  const lastDay = getNowIST().set({ year, month }).endOf('month').date();
   const endDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 
   const logs = await Attendance.find({
@@ -157,7 +145,7 @@ export async function getLeaveBalance(userId) {
     Unpaid: Infinity, // Unlimited unpaid
   };
 
-  const year = new Date().getFullYear();
+  const year = getNowIST().year();
   const startOfYear = `${year}-01-01`;
   const endOfYear = `${year}-12-31`;
 

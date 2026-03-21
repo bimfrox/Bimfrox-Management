@@ -20,11 +20,11 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
     const [pastMembers, setPastMembers] = useState([]);
     const [pastMembersLoading, setPastMembersLoading] = useState(false);
     const ITEMS_PER_PAGE = 6;
-    
+
     // Get current user role from localStorage
     const [currentUserRole, setCurrentUserRole] = useState("Employee");
     const [currentUserId, setCurrentUserId] = useState(null);
-    
+
     useEffect(() => {
         try {
             const storedUser = localStorage.getItem("user");
@@ -48,10 +48,10 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
 
     const filtered = currentList.filter((e) => {
         const q = search.toLowerCase();
-        const matchesSearch = e.name.toLowerCase().includes(q) || 
-                             e.email.toLowerCase().includes(q) || 
-                             e.role?.toLowerCase().includes(q) ||
-                             (e.employeeId && e.employeeId.toLowerCase().includes(q));
+        const matchesSearch = e.name.toLowerCase().includes(q) ||
+            e.email.toLowerCase().includes(q) ||
+            e.role?.toLowerCase().includes(q) ||
+            (e.employeeId && e.employeeId.toLowerCase().includes(q));
         const matchesDept = department === "All" || e.department === department;
         return matchesSearch && matchesDept;
     });
@@ -131,11 +131,10 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
                             <button
                                 onClick={togglePastMembersView}
                                 disabled={pastMembersLoading}
-                                className={`flex items-center gap-2 px-6 py-3 rounded-xl border font-bold transition-all text-sm shrink-0 ${
-                                    viewingPast 
-                                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20' 
-                                    : 'bg-white/5 border-white/10 text-white hover:bg-white/10'
-                                }`}
+                                className={`flex items-center gap-2 px-6 py-3 rounded-xl border font-bold transition-all text-sm shrink-0 ${viewingPast
+                                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
+                                        : 'bg-white/5 border-white/10 text-white hover:bg-white/10'
+                                    }`}
                             >
                                 <Users className="w-5 h-5" />
                                 {pastMembersLoading ? 'Loading...' : viewingPast ? 'View Active Employees' : 'View Past Members'}
@@ -164,8 +163,7 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
                                     style={{ paddingRight: '1rem' }}
                                 >
                                     <option value="All" className="bg-slate-800">All Departments</option>
-                                    <option value="Engineering" className="bg-slate-800">Engineering</option>
-                                    <option value="Design" className="bg-slate-800">Design</option>
+                                    <option value="Development" className="bg-slate-800">Development</option>
                                     <option value="Marketing" className="bg-slate-800">Marketing</option>
                                     <option value="Human Resources" className="bg-slate-800">Human Resources</option>
                                     <option value="Sales" className="bg-slate-800">Sales</option>
@@ -193,9 +191,9 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
                                                 <div className="w-24 h-24 rounded-full p-1 bg-gradient-to-b from-primary/50 to-transparent flex items-center justify-center">
                                                     <div className="w-full h-full rounded-full overflow-hidden bg-primary/20 flex flex-shrink-0 items-center justify-center text-primary font-bold text-3xl">
                                                         {employee.profilePhotoUrl ? (
-                                                            <img 
-                                                                src={employee.profilePhotoUrl} 
-                                                                alt={employee.name} 
+                                                            <img
+                                                                src={employee.profilePhotoUrl}
+                                                                alt={employee.name}
                                                                 className="w-full h-full object-cover"
                                                             />
                                                         ) : (
@@ -291,7 +289,7 @@ export default function Employees({ employees = [], onEdit, onDelete }) {
                 currentUserRole={currentUserRole}
             />
 
-            <DeleteConfirmModal 
+            <DeleteConfirmModal
                 isOpen={deleteModalOpen}
                 onClose={() => setDeleteModalOpen(false)}
                 onConfirm={handleConfirmDelete}

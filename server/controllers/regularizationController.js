@@ -1,6 +1,9 @@
 import Regularization from "../models/Regularization.js";
 import Attendance from "../models/Attendance.js";
 import { Admin, HR, Employee } from "../models/Employee.js";
+import moment from "moment-timezone";
+
+const TIMEZONE = "Asia/Kolkata";
 
 // Helper to find user across all collections
 const findUserById = async (id) => {
@@ -129,8 +132,7 @@ export const reviewRegularization = async (req, res) => {
       if (request.requestType === "Missed Clock-In" && request.requestedClockIn) {
         // Create or update attendance record with the corrected clock-in
         const [hours, minutes] = request.requestedClockIn.split(":");
-        const clockInDate = new Date(request.date);
-        clockInDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+        const clockInDate = moment.tz(request.date, TIMEZONE).set({ hour: parseInt(hours), minute: parseInt(minutes), second: 0, millisecond: 0 }).toDate();
 
         if (!attendance) {
           attendance = new Attendance({
@@ -148,8 +150,7 @@ export const reviewRegularization = async (req, res) => {
       if (request.requestType === "Missed Clock-Out" && request.requestedClockOut) {
         if (attendance) {
           const [hours, minutes] = request.requestedClockOut.split(":");
-          const clockOutDate = new Date(request.date);
-          clockOutDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          const clockOutDate = moment.tz(request.date, TIMEZONE).set({ hour: parseInt(hours), minute: parseInt(minutes), second: 0, millisecond: 0 }).toDate();
           attendance.clockOut = clockOutDate;
 
           // Recalculate overtime
@@ -163,14 +164,12 @@ export const reviewRegularization = async (req, res) => {
         if (attendance) {
           if (request.requestedClockIn) {
             const [h, m] = request.requestedClockIn.split(":");
-            const d = new Date(request.date);
-            d.setHours(parseInt(h), parseInt(m), 0, 0);
+            const d = moment.tz(request.date, TIMEZONE).set({ hour: parseInt(h), minute: parseInt(m), second: 0, millisecond: 0 }).toDate();
             attendance.clockIn = d;
           }
           if (request.requestedClockOut) {
             const [h, m] = request.requestedClockOut.split(":");
-            const d = new Date(request.date);
-            d.setHours(parseInt(h), parseInt(m), 0, 0);
+            const d = moment.tz(request.date, TIMEZONE).set({ hour: parseInt(h), minute: parseInt(m), second: 0, millisecond: 0 }).toDate();
             attendance.clockOut = d;
           }
           if (attendance.clockIn && attendance.clockOut) {

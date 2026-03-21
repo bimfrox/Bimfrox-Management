@@ -1,4 +1,4 @@
-const departments = ["All", "Engineering", "Design", "Marketing", "Human Resources", "Product", "Sales"];
+const departments = ["All", "Development", "Marketing", "Human Resources", "Sales"];
 const roles = ["Admin", "Human Resources", "Employee"];
 
 export { departments, roles };
