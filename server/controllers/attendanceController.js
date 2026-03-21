@@ -10,7 +10,7 @@ import {
   getLeaveBalance,
   getAllActiveEmployeeIds,
 } from "../utils/attendanceHelpers.js";
-import { getNowIST, getTodayDateStringIST, getShiftTimeIST } from "../utils/timezoneHelper.js";
+import { getNowIST, getTodayDateStringIST, getShiftTimeIST, formatTimeIST } from "../utils/timezoneHelper.js";
 
 // Helper to find user across all collections
 const findUserById = async (id) => {
@@ -344,8 +344,8 @@ export const exportAttendanceCSV = async (req, res) => {
     const headers = "Employee Name,Email,Department,Date,Clock In,Clock Out,Total Hours,Overtime,Status\n";
     const rows = fullLogs.map((log) => {
       const totalHours = calculateHours(log.clockIn, log.clockOut);
-      const clockInTime = log.clockIn ? new Date(log.clockIn).toLocaleTimeString() : "N/A";
-      const clockOutTime = log.clockOut ? new Date(log.clockOut).toLocaleTimeString() : "N/A";
+      const clockInTime = formatTimeIST(log.clockIn);
+      const clockOutTime = formatTimeIST(log.clockOut);
       return `"${log.user?.name || "Unknown"}","${log.user?.email || "N/A"}","${log.user?.department || "N/A"}","${log.date}","${clockInTime}","${clockOutTime}","${totalHours.toFixed(2)}","${log.overtimeHours || 0}","${log.status}"`;
     });
 

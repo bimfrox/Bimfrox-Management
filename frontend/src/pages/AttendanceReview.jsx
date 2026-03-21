@@ -33,7 +33,16 @@ export default function AttendanceReview() {
 
     const formatTime = (dateStr) => {
         if (!dateStr) return "--:--";
-        return new Date(dateStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return new Date(dateStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+    };
+
+    const formatTime12Hour = (timeString) => {
+        if (!timeString) return "--";
+        const [hours, minutes] = timeString.split(':');
+        const h = parseInt(hours, 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return `${h12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
     };
 
     const statusBadge = (status) => {
@@ -422,9 +431,9 @@ export default function AttendanceReview() {
                                                         <span className="text-xs">{req.requestType}</span>
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-300 whitespace-nowrap text-xs">
-                                                        {req.requestedClockIn && `In: ${req.requestedClockIn}`}
+                                                        {req.requestedClockIn && `In: ${formatTime12Hour(req.requestedClockIn)}`}
                                                         {req.requestedClockIn && req.requestedClockOut && " | "}
-                                                        {req.requestedClockOut && `Out: ${req.requestedClockOut}`}
+                                                        {req.requestedClockOut && `Out: ${formatTime12Hour(req.requestedClockOut)}`}
                                                         {!req.requestedClockIn && !req.requestedClockOut && "--"}
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-300 max-w-[200px] truncate" title={req.reason}>{req.reason}</td>

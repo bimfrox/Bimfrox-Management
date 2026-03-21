@@ -40,3 +40,12 @@ export const getWeekStartIST = (dateObj = null) => {
 export const formatDateString = (momentObj) => {
   return momentObj.format("YYYY-MM-DD");
 };
+
+/**
+ * Formats a Date object to hh:mm:ss A string in Asia/Kolkata timezone.
+ */
+export const formatTimeIST = (dateObj) => {
+  if (!dateObj) return "N/A";
+  return moment(dateObj).tz(TIMEZONE).format("hh:mm:ss A");
+};
+
